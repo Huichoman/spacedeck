@@ -99,6 +99,11 @@ passes is not debugging.
   `git commit` has finished.
 - **Branches:** `type/<id>-<topic>` with the `taskPrefix` from `superdev.json`, or `type/<topic>` if there
   is none. Types: `feat`, `fix`, `chore`, `docs`. They branch off `baseBranch` and return to it by PR.
+- **Gitflow:** daily work lives on `baseBranch`, and `main` holds only what was released: each merge into
+  `main` is tagged with its version. Two more branch types reach `main`. They are created with plain git,
+  because the worktree tool always branches off `baseBranch`:
+  - `release/<version>` branches off `baseBranch` and returns by PR to `main`, then to `baseBranch`.
+  - `hotfix/<topic>` branches off `main` and returns by PR to `main`, then to `baseBranch`.
 - **One worktree per task**, in a sibling folder of the repository: `node tools/worktree.mjs create
   <topic>`. It gives it its own ports and copies what git does not bring. `remove` only says what it would
   delete until it gets `--confirm`, and refuses with uncommitted changes or live processes.
