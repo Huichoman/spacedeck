@@ -34,13 +34,16 @@ loss of cognitive focus that comes from constant context switching.
 
 ## 2. Technology stack and architecture (AWS Amplify Gen 3)
 
+The architecture decisions behind this section, with the free plan's allowances and how the
+application stays live, are in [ADR-0002](adr/0002-build-on-amplify-gen-3-production-only.md).
+
 | Layer | Technology | Implementation notes |
 |---|---|---|
 | Frontend framework | Next.js (App Router, SSR, TypeScript) | Node.js 22.12 or later. Deployment optimized for Amplify Hosting. |
 | Styles and icons | Tailwind CSS + lucide-react | Minimalist, Apple-style design system. Light mode by default; dark mode supported, and the choice persists. |
 | Database | Managed PostgreSQL 17 (Amplify Gen 3) | Schema managed through scripts in `migrations/`. `pgvector` and `pg_trgm` must be enabled. |
 | API and security | PostgREST Data API + PostgreSQL RLS | Access control based on strict RLS policies for the `anon` and `authenticated` roles. |
-| Authentication | Better Auth (native to Amplify Gen 3) | Provider with email and password credentials, enabled by default. |
+| Authentication | Native sign-in of Amplify Gen 3 (`/auth`) | Provider with email and password credentials, enabled by default. |
 | AI / LLM and embeddings | Amazon Bedrock (native Amplify integration) | Credentials injected automatically through IAM policies managed by the infrastructure. |
 
 ### Operating constraints of Amplify Gen 3
@@ -51,14 +54,13 @@ loss of cognitive focus that comes from constant context switching.
 - **Initialization:** scaffold the project by running `aws amplifygen3 local init --type fullstack`
   (which generates `amplify.jsonc` and the `migrations/` directory).
 - **Build cycle:** test and validate iterations locally with `aws amplifygen3 local run`, to preserve
-  the free tier's monthly quota of 5 vCPU-hours.
+  the free plan's monthly allowances.
 - **Schema compatibility:** every SQL migration must stay backward compatible: each new column is
   added with a `DEFAULT` clause.
 - **Production deployment and staying live for the Ship Gate:** deploy the final version to the `production`
   environment (`aws amplifygen3 deploy --env production`) to get a fixed URL. Implement a lightweight
   `/api/health` endpoint that runs a simple query (`SELECT 1`) against PostgreSQL, so that periodic
-  pings can keep the Basic plan from pausing automatically after 7 days of inactivity during the
-  judging period.
+  pings can keep the Basic plan from pausing the backend for inactivity during the judging period.
 - **Mandatory root files:** a formal `LICENSE` file (MIT) and a thorough `README.md` at the root of the
   repository, including a section with the **breakdown of operating costs** (Amplify Basic plan at
   $0/month + the Amazon Bedrock model used and its estimated cost per 1,000 requests).
@@ -174,16 +176,18 @@ The MVP for the submission builds this section except the features that
 - Optional entry point to sign up or sign in through the backend's native `/auth` in the main
   interface.
 - **Demo data without third-party trademarks:** the preloaded data uses fictional, realistic projects
-  and domains (for example `northstar-docs.dev`, `acme-cloud.io`, `foundry-ui.design`), shown with
-  monograms or Lucide icons, so that the demo and its video show no third-party brands. The favicon
-  retrieval of 4.5 stays in use for real URLs.
+  on the subdomains that RFC 2606 reserves for examples (`*.example.com`, `*.example.org`,
+  `*.example.net`; for instance `docs.example.com`, `design.example.org`, `metrics.example.net`),
+  shown with monograms or Lucide icons, so that the demo and its video show no third-party brands.
+  The favicon retrieval of 4.5 stays in use for real URLs.
 - Strict usage limit (rate limiting) on requests to Amazon Bedrock in unauthenticated sessions.
 
-### 4.2 The search box as the centerpiece (Google + AI smart search)
+### 4.2 The search box as the centerpiece (web + AI smart search)
 
 - Centered at the top of the interface, activated with the global keyboard shortcut Cmd/Ctrl + K.
-- A single segmented control with two modes of operation:
-  - **Google mode:** sends the query directly by standard redirection to
+- A single segmented control with two modes of operation, labeled "Web" and "My Links (AI)". No
+  third-party brand appears in the interface.
+  - **Web mode:** sends the query directly by standard redirection to
     `https://www.google.com/search?q={query}` (encoded with `encodeURIComponent`), at $0 cost and
     without API keys or Google Custom Search quotas.
     - Enter opens the results in the same tab (native start-page behavior); Cmd/Ctrl + Enter opens
@@ -315,7 +319,7 @@ phase.
 - **Official submission category:** `#workplace-efficiency`.
 - **Monetization opportunity (freemium model aligned with AWS costs):**
   - **Free plan ($0/month):** base features with a marginal cost close to zero on Amplify Basic and
-    PostgreSQL (Spaces, nested folders, 20 shortcuts, Google search, fuzzy search with `pg_trgm`,
+    PostgreSQL (Spaces, nested folders, 20 shortcuts, web search, fuzzy search with `pg_trgm`,
     `user_note`, Link Rescue, post-its, the wellness widget and the `/save` bookmarklet with manual
     classification).
   - **Pro plan (future commercial opportunity, e.g. $5–$9 USD/month):** capabilities powered by Amazon
