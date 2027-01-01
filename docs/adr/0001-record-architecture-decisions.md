@@ -1,6 +1,6 @@
 # 0001. Record architecture decisions as ADRs
 
-**Status:** accepted · **Date:** <project start date> · **Decided by:** <who>
+**Status:** accepted · **Date:** 2027-01-01 · **Decided by:** Jose
 
 ## Context
 
