@@ -15,8 +15,8 @@ overload of the bookmarks bar (the "link graveyard"), Chrome's standard limit of
 loss of cognitive focus that comes from constant context switching.
 
 - **Submitted to:** AWS Amplify your Ideas Competition (category: `#workplace-efficiency`).
-- **Mode and distribution:** publicly accessible web application, proprietary architecture under an
-  open source license (MIT).
+- **Mode and distribution:** publicly accessible web application. Original application built from
+  scratch under the MIT Open Source License.
 - **Deployment environment:** free/basic tier ($0/month) on managed AWS Amplify (Gen 3)
   infrastructure.
 
@@ -159,6 +159,9 @@ Analytical record of focus sessions and eye breaks.
 
 ## 4. Functional requirements
 
+The MVP for the submission builds this section except the features that
+[section 6](#6-out-of-scope-not-covered-by-the-mvp) lists as deferred.
+
 ### 4.1 Instant Demo Mode (quick evaluation)
 
 - The application must start immediately with a realistic data set when the root URL is opened
@@ -168,7 +171,12 @@ Analytical record of focus sessions and eye breaks.
   candidates.
 - No initial blocking screens; open interaction with the search box, the timers and folder
   navigation.
-- Optional entry point to sign up or sign in through Better Auth in the main interface.
+- Optional entry point to sign up or sign in through the backend's native `/auth` in the main
+  interface.
+- **Demo data without third-party trademarks:** the preloaded data uses fictional, realistic projects
+  and domains (for example `northstar-docs.dev`, `acme-cloud.io`, `foundry-ui.design`), shown with
+  monograms or Lucide icons, so that the demo and its video show no third-party brands. The favicon
+  retrieval of 4.5 stays in use for real URLs.
 - Strict usage limit (rate limiting) on requests to Amazon Bedrock in unauthenticated sessions.
 
 ### 4.2 The search box as the centerpiece (Google + AI smart search)
@@ -186,6 +194,8 @@ Analytical record of focus sessions and eye breaks.
 - **Enriched vector representation:** metadata (`title`, `ai_summary`, `tags`, `user_note`) is
   concatenated for indexing. The results component must render the context note and the Bedrock
   summary in the list, for quick identification.
+- **Fallback:** when the Amazon Bedrock rate limit is reached, My Links (AI) answers with fuzzy text
+  matching through `pg_trgm` alone.
 - **Contextual Assistant:** a built-in query panel to interact through Bedrock with the sources and
   notes of the Space in focus.
 
@@ -288,6 +298,17 @@ Website icons are displayed through a three-stage flow:
   third-party calendars, or streaming players).
 - Built-in autocomplete in the search box (combining recent history with instant suggestions of Spaces,
   folders, tags and the most used bookmarks; planned for a later phase).
+
+### Deferred from the MVP
+
+Decided on 2027-01-01 for the submission. Their requirements stay written in section 4 for a later
+phase.
+
+- The Contextual Assistant per Space (4.2).
+- The PWA Web Share Target integration (4.6).
+- The wellness and focus widget (4.8). If time remains at the end, it can enter as a frontend-only
+  component.
+- Shareable Spaces and the `/s/[slug]` route (4.9).
 
 ## 7. Commercialization note (for the article, report and description)
 
