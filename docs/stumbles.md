@@ -37,3 +37,11 @@ every time `next dev` starts, and adds them again if they are removed.
 **Fix:** in `next.config.ts`, set `agentRules: false` and `experimental: { agentUpgrade: false }`. The
 next `next dev` removes both blocks. What the first block pointed to stays true: the documentation for
 the installed version is in `node_modules/next/dist/docs/`.
+
+### `error TS2304: Cannot find name 'LayoutProps'` (or `PageProps`) from `tsc --noEmit`, in CI or a fresh clone, while it passes locally
+
+**Cause:** those global types are generated into `.next/types` by `next dev`, `next build` or
+`next typegen`. A machine that already ran one of them has the files; a clean checkout does not.
+
+**Fix:** generate them before type checking: `next typegen && tsc --noEmit`. To reproduce locally,
+delete `.next` and `next-env.d.ts` first.
