@@ -187,7 +187,14 @@ The MVP for the submission builds this section except the features that
   `*.example.net`; for instance `docs.example.com`, `design.example.org`, `metrics.example.net`),
   shown with monograms or Lucide icons, so that the demo and its video show no third-party brands.
   The favicon retrieval of 4.5 stays in use for real URLs.
-- Strict usage limit (rate limiting) on requests to Amazon Bedrock in unauthenticated sessions.
+- **A visitor's changes stay in their browser.** The demo records in PostgreSQL are read-only. What a
+  visitor without a session creates or changes (post-its, snoozing or archiving in Link Rescue, a link
+  saved through `/save`, a new Space) is kept in the browser's `localStorage` as a layer over those
+  records, so every feature can be tried without a permission error and without changing what other
+  visitors see.
+- A subtle notice in the interface, "Demo mode — changes stay in your browser", with two options:
+  reset the demo, or sign in.
+- Requests to Amazon Bedrock from visitors without a session are limited (4.10).
 
 ### 4.2 The search box as the centerpiece (web + AI smart search)
 
@@ -205,8 +212,8 @@ The MVP for the submission builds this section except the features that
 - **Enriched vector representation:** metadata (`title`, `ai_summary`, `tags`, `user_note`) is
   concatenated for indexing. The results component must render the context note and the Bedrock
   summary in the list, for quick identification.
-- **Fallback:** when the Amazon Bedrock rate limit is reached, My Links (AI) answers with fuzzy text
-  matching through `pg_trgm` alone.
+- **Fallback:** when a limit on AI requests is reached (4.10), My Links (AI) answers with fuzzy text
+  matching through `pg_trgm` alone, with no error shown.
 - **Contextual Assistant:** a built-in query panel to interact through Bedrock with the sources and
   notes of the Space in focus.
 
@@ -253,6 +260,9 @@ Website icons are displayed through a three-stage flow:
   - write the executive summary (`ai_summary`) and generate descriptive tags;
   - recommend and assign the best destination Space and folder according to the existing taxonomy;
   - compute and persist the resource's numeric vector in `pgvector`.
+- **When a limit on AI requests is reached (4.10):** the link is still saved, without the summary and
+  the tags, and the user chooses the Space and the folder by hand. A discreet notice says that AI
+  enrichment is temporarily unavailable.
 
 ### 4.7 Link Rescue ("anti-graveyard")
 
@@ -286,6 +296,18 @@ Website icons are displayed through a three-stage flow:
 - Generation of a unique slug with a public, read-only route at `/s/[slug]`.
 - RLS policies configured to expose only the collections and bookmarks of the public Space,
   fully isolating the notes and the data of the user's other Spaces.
+
+### 4.10 Limits on AI requests
+
+Every request that calls Amazon Bedrock counts against these limits:
+
+| Who | Limit |
+|---|---|
+| A visitor without a session | 30 requests per hour for each IP address |
+| All visitors without a session, together | 300 requests per day |
+| A signed-in user | 100 requests per day |
+
+How the requests are counted is in [ADR-0003](adr/0003-bedrock-models-and-ai-request-limits.md).
 
 ## 5. Design guidelines (UI/UX)
 
