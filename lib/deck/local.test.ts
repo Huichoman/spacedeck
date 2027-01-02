@@ -3,6 +3,7 @@ import {
   NO_CHANGES,
   SPACE_NAME_LIMIT,
   hasChanges,
+  newId,
   newSpace,
   parseChanges,
   serializeChanges,
@@ -82,6 +83,21 @@ describe("newSpace", () => {
   });
 });
 
+describe("newId", () => {
+  const bytes = <T extends ArrayBufferView | null>(array: T): T => {
+    if (array instanceof Uint8Array) array.forEach((_, index) => (array[index] = index * 17));
+    return array;
+  };
+
+  it("uses the browser's own unique ids when it has them", () => {
+    expect(newId({ getRandomValues: bytes, randomUUID: () => "from-the-browser" })).toBe("from-the-browser");
+  });
+
+  it("still makes an id on a page served over plain HTTP, where the browser has none", () => {
+    expect(newId({ getRandomValues: bytes })).toBe("00112233445566778899aabbccddeeff");
+  });
+});
+
 describe("withLocal", () => {
   const deck: Deck = {
     spaces: [
@@ -117,7 +133,11 @@ describe("parseChanges", () => {
   });
 
   it("answers null for text that is not the layer's own", () => {
-    for (const text of ["", "{", "[]", "null", '{"spaces":"none"}', '{"spaces":[{"id":"only-an-id"}]}']) {
+    const endless = serializeChanges({ spaces: [made("Garden")] }).replace(/"sort_order":\d+/, '"sort_order":1e999');
+    const texts = ["", "{", "[]", "null", '{"spaces":"none"}', '{"spaces":[{"id":"only-an-id"}]}', endless];
+
+    expect(endless).toContain("1e999");
+    for (const text of texts) {
       expect(parseChanges(text), text).toBeNull();
     }
   });

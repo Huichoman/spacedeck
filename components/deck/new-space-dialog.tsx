@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { SPACE_NAME_LIMIT, newSpace } from "@/lib/deck/local";
+import { SPACE_NAME_LIMIT, newId, newSpace } from "@/lib/deck/local";
 import type { Space } from "@/lib/deck/model";
 import { COLORS, type Color } from "@/lib/deck/palette";
 import { DeckIcon } from "./icon";
@@ -10,7 +10,7 @@ import { ICON_NAMES } from "./icons";
 const PROBLEMS = {
   "name-missing": "Give the Space a name.",
   "name-too-long": `Use ${SPACE_NAME_LIMIT} characters or fewer.`,
-  "not-saved": "This browser did not let SpaceDeck save the Space. Allow site data for this page, then try again.",
+  "not-saved": "This browser did not let SpaceDeck save the Space. Its storage for this page may be blocked or full.",
 };
 
 /** "book-open" reads as "Book open" to a screen reader. */
@@ -51,7 +51,7 @@ export function NewSpaceDialog({
 
   const submit = (event: React.SyntheticEvent) => {
     event.preventDefault();
-    const result = newSpace({ name, icon, color }, spaces, crypto.randomUUID(), new Date());
+    const result = newSpace({ name, icon, color }, spaces, newId(), new Date());
     if (!result.ok) {
       setProblem(result.problem);
       nameInput.current?.focus();

@@ -16,6 +16,18 @@ export type SpaceDraft = { name: string; icon: string; color: string };
 
 export type NewSpace = { ok: true; space: Space } | { ok: false; problem: "name-missing" | "name-too-long" };
 
+export type IdSource = Pick<Crypto, "getRandomValues"> & { randomUUID?: () => string };
+
+/**
+ * An id for something made in the browser. `randomUUID` exists only on pages served over HTTPS or
+ * from localhost; over plain HTTP, as from a phone on the local network, the random bytes still do.
+ */
+export function newId(source: IdSource = crypto): string {
+  if (source.randomUUID) return source.randomUUID();
+  const bytes = source.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 /** The Space a draft becomes, next to the ones the visitor already sees. */
 export function newSpace(draft: SpaceDraft, existing: Space[], id: string, now: Date): NewSpace {
   const name = draft.name.trim();
@@ -81,7 +93,9 @@ function toSpace(value: unknown): Space | null {
   if (!isRecord(value)) return null;
   const { id, name, slug, icon, color, sort_order, last_used_at } = value;
   if (![id, name, slug, icon, color].every((field) => typeof field === "string")) return null;
-  if (typeof sort_order !== "number" || !(typeof last_used_at === "string" || last_used_at === null)) return null;
+  // Finite: JSON reads 1e999 as Infinity and writes Infinity back as null, which would not read again.
+  if (typeof sort_order !== "number" || !Number.isFinite(sort_order)) return null;
+  if (typeof last_used_at !== "string" && last_used_at !== null) return null;
   return {
     id: id as string,
     name: name as string,

@@ -18,6 +18,7 @@ export function DeckView({ deck: demo }: { deck: Deck }) {
   const [spaceId, setSpaceId] = useState(spaces[0]?.id ?? null);
   const [folderId, setFolderId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const changed = hasChanges(changes);
 
   const open = (id: string) => {
     setSpaceId(id);
@@ -40,7 +41,9 @@ export function DeckView({ deck: demo }: { deck: Deck }) {
       <div className="mx-auto max-w-5xl px-5 pb-24 pt-8 sm:px-8">
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <span className="text-[15px] font-semibold tracking-tight">SpaceDeck</span>
-          <DemoNotice changed={hasChanges(changes)} onReset={reset} />
+          {/* The key starts the notice over when the changes go, here or in another tab: a question left
+              open about changes that no longer exist must not come back with the next ones. */}
+          <DemoNotice key={String(changed)} changed={changed} onReset={reset} />
         </header>
 
         <SpacesCarousel spaces={spaces} activeId={space.id} onSelect={open} onCreate={() => setCreating(true)} />
