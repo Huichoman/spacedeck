@@ -45,3 +45,15 @@ the installed version is in `node_modules/next/dist/docs/`.
 
 **Fix:** generate them before type checking: `next typegen && tsc --noEmit`. To reproduce locally,
 delete `.next` and `next-env.d.ts` first.
+
+## Git on Windows
+
+### `error: failed to delete '<worktree folder>': Filename too long` from `git worktree remove` (or `node tools/worktree.mjs remove`)
+
+**Cause:** the worktree's `node_modules` holds paths longer than Windows' 260 characters, and a long
+worktree folder name pushes more of them over. Git deletes what it can, unregisters the worktree and
+leaves the rest of the folder and the local branch behind.
+
+**Fix:** delete what is left by its long-path form, then finish by hand:
+`cmd /c 'rd /s /q "\\?\C:\full\path\to\the-worktree"'`, `git worktree prune`, `git branch -d <branch>`, and
+remove the topic from `.superdev/worktrees.json`. To avoid it, keep worktree topics short.
