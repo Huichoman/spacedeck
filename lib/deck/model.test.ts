@@ -5,6 +5,7 @@ import {
   monogram,
   orderSpaces,
   pathTo,
+  placeOf,
   type Bookmark,
   type Deck,
   type Folder,
@@ -138,6 +139,23 @@ describe("pathTo", () => {
   it("lists the folders from the top of the Space down to the one that is open, and none at the root", () => {
     expect(names(pathTo(deck, "on-call"))).toEqual(["api", "runbooks", "on-call"]);
     expect(pathTo(deck, null)).toEqual([]);
+  });
+});
+
+describe("placeOf", () => {
+  const deck: Deck = {
+    spaces: [space("work", { name: "Work" })],
+    folders: [folder("api", { name: "API" }), folder("runbooks", { name: "Runbooks", parent_folder_id: "api" })],
+    bookmarks: [],
+  };
+
+  it("names where a link is: its Space, then the folders down to its own", () => {
+    expect(placeOf(deck, "work", "runbooks")).toEqual(["Work", "API", "Runbooks"]);
+    expect(placeOf(deck, "work", null)).toEqual(["Work"]);
+  });
+
+  it("names nothing for a Space the deck does not have", () => {
+    expect(placeOf(deck, "gone", "runbooks")).toEqual([]);
   });
 });
 

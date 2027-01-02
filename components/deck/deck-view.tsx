@@ -6,6 +6,7 @@ import { orderSpaces, pathTo, type Deck } from "@/lib/deck/model";
 import { toColor } from "@/lib/deck/palette";
 import { DeckGrid } from "./deck-grid";
 import { DemoNotice } from "./demo-notice";
+import { SearchBox } from "@/components/search/search-box";
 import { NewSpaceDialog } from "./new-space-dialog";
 import { SpacesCarousel } from "./spaces-carousel";
 import { useLocalChanges } from "./use-local-changes";
@@ -45,6 +46,8 @@ export function DeckView({ deck: demo }: { deck: Deck }) {
               open about changes that no longer exist must not come back with the next ones. */}
           <DemoNotice key={String(changed)} changed={changed} onReset={reset} />
         </header>
+
+        <SearchBox deck={deck} />
 
         <SpacesCarousel spaces={spaces} activeId={space.id} onSelect={open} onCreate={() => setCreating(true)} />
 
