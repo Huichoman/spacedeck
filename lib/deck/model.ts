@@ -92,6 +92,13 @@ export function pathTo(deck: Deck, folderId: string | null): Folder[] {
   return path;
 }
 
+/** Where a link is, in names: its Space, then the folders down to its own. */
+export function placeOf(deck: Deck, spaceId: string, folderId: string | null): string[] {
+  const space = deck.spaces.find((candidate) => candidate.id === spaceId);
+  if (!space) return [];
+  return [space.name, ...pathTo(deck, folderId).map((folder) => folder.name)];
+}
+
 /** The letter shown in place of a site's icon: the initial of its domain. */
 export function monogram(url: string): string {
   try {

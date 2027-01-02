@@ -46,6 +46,20 @@ the installed version is in `node_modules/next/dist/docs/`.
 **Fix:** generate them before type checking: `next typegen && tsc --noEmit`. To reproduce locally,
 delete `.next` and `next-env.d.ts` first.
 
+## AWS Amplify Gen 3 (local stack)
+
+### `Migration '<file>.sql' was modified after being applied` from `aws amplifygen3 local run`, with `"migrations_error": "checksum_mismatch"`
+
+**Cause:** a migration file was edited after `local migration apply` ran it on this checkout's local
+stack, even by one comment and even before its first commit. The stack keeps a checksum of each file
+it applied; the backend stays up, but the dev server does not start.
+
+**Fix:** `aws amplifygen3 local reset --yes`, which drops the local schema and data and replays every
+migration; `local migration list` then shows no drift. It wipes the local data, so it needs the go-ahead
+of whoever owns it. To avoid it, try a migration's SQL in a transaction that is rolled back, and apply
+the file only once it is final. A migration that has reached a commit or a deployment is never edited:
+it gets a new file.
+
 ## Git on Windows
 
 ### `error: failed to delete '<worktree folder>': Filename too long` from `git worktree remove` (or `node tools/worktree.mjs remove`)
