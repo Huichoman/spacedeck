@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f6f6f8;
+  --ink: #1c1c1e;
+  --ink-soft: #6b6b70;
+  --hairline: rgb(28 28 30 / 0.08);
+  --surface: rgb(255 255 255 / 0.72);
+  /* Two layers: a tight one that defines the edge and a wide one that lifts the surface. */
+  --lift: 0 1px 2px rgb(28 28 30 / 0.06), 0 12px 32px -12px rgb(28 28 30 / 0.18);
 }
+
+/* The curated palette. `data-color` sets three values: a wash, a fill and the ink that sits on them. */
+[data-color="slate"] { --tint: #eef0f3; --fill: #dce0e6; --on-fill: #475063; }
+[data-color="sky"]   { --tint: #eaf3fb; --fill: #cfe4f7; --on-fill: #1f5e94; }
+[data-color="mint"]  { --tint: #e8f6f1; --fill: #c9ebdf; --on-fill: #1c6b55; }
+[data-color="sage"]  { --tint: #eef3e6; --fill: #d9e5c8; --on-fill: #4c6630; }
+[data-color="sand"]  { --tint: #f6f0e4; --fill: #ebddc2; --on-fill: #7a5a1e; }
+[data-color="peach"] { --tint: #fbeee6; --fill: #f6d8c6; --on-fill: #97471f; }
+[data-color="rose"]  { --tint: #faebef; --fill: #f3cfd9; --on-fill: #973454; }
+[data-color="lilac"] { --tint: #f0ecfa; --fill: #ddd4f4; --on-fill: #5a3fa0; }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-hairline: var(--hairline);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-fill: var(--fill);
+  --color-on-fill: var(--on-fill);
+  --shadow-lift: var(--lift);
+  --font-sans: var(--font-inter), -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* The room takes the color of the Space that is open: a wash from the top that fades into the canvas. */
+.deck-room {
+  background: linear-gradient(to bottom, var(--tint) 0, var(--canvas) 32rem);
+  transition: background 400ms ease;
+}
+
+/* The row of Spaces scrolls sideways; its own buttons move it, so the bar is not drawn. */
+.deck-rail {
+  scrollbar-width: none;
+}
+
+/* While more Spaces wait to the right, the last one in view fades out instead of being cut. */
+.deck-rail[data-more] {
+  mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-room {
+    transition: none;
+  }
 }
