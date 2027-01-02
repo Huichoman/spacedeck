@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**", ".amplify/**"],
+    // tests/db needs the local stack and runs apart, with `npm run test:db`.
+    exclude: ["node_modules/**", ".next/**", ".amplify/**", "tests/db/**"],
   },
 });
