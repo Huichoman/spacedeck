@@ -99,6 +99,9 @@ passes is not debugging.
   `git commit` has finished.
 - **Branches:** `type/<id>-<topic>` with the `taskPrefix` from `superdev.json`, or `type/<topic>` if there
   is none. Types: `feat`, `fix`, `chore`, `docs`. They branch off `baseBranch` and return to it by PR.
+- **A PR is merged with a merge commit, never squashed or rebased.** `tools/worktree.mjs remove` sees a
+  branch as merged only when its commits are ancestors of the base branch, and squash and rebase replace
+  them with new ones. The GitHub repository allows only the merge commit.
 - **Gitflow:** daily work lives on `baseBranch`, and `main` holds only what was released: each merge into
   `main` is tagged with its version. Two more branch types reach `main`. They are created with plain git,
   because the worktree tool always branches off `baseBranch`:
