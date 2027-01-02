@@ -3,8 +3,8 @@
   "mainAgent": "claude",
   "secondOpinion": null,
   "secondOpinionModel": null,
-  "verify": null,
-  "onResume": [],
+  "verify": "npm run verify",
+  "onResume": ["npm run typecheck"],
   "baseBranch": "develop",
   "taskPrefix": null,
   "adr": true,
@@ -12,7 +12,7 @@
     "copy": [".env"],
     "ports": {},
     "portStep": 10,
-    "onCreate": [],
+    "onCreate": ["npm ci"],
     "onRemove": []
   }
 }
