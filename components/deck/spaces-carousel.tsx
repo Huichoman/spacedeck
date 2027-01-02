@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Space } from "@/lib/deck/model";
 import { toColor } from "@/lib/deck/palette";
@@ -10,10 +10,12 @@ export function SpacesCarousel({
   spaces,
   activeId,
   onSelect,
+  onCreate,
 }: {
   spaces: Space[];
   activeId: string;
   onSelect: (id: string) => void;
+  onCreate: () => void;
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ before: false, after: false });
@@ -49,7 +51,7 @@ export function SpacesCarousel({
         ref={rail}
         onScroll={measure}
         data-more={room.after ? "" : undefined}
-        className="deck-rail -mx-5 flex min-w-0 flex-1 snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-10 pt-4 sm:-mx-6 sm:scroll-px-6 sm:px-6"
+        className="deck-rail -ml-5 flex min-w-0 flex-1 snap-x scroll-pl-5 gap-3 overflow-x-auto pb-10 pl-5 pr-2 pt-4 sm:-ml-6 sm:scroll-pl-6 sm:pl-6"
       >
         {spaces.map((space) => {
           const active = space.id === activeId;
@@ -77,16 +79,29 @@ export function SpacesCarousel({
           );
         })}
       </div>
-      {(room.before || room.after) && (
-        <div className="-mt-6 hidden shrink-0 gap-1 pl-4 sm:flex">
-          <RailButton label="Earlier Spaces" disabled={!room.before} onClick={() => scroll(-1)}>
-            <ChevronLeft aria-hidden className="size-4" />
-          </RailButton>
-          <RailButton label="More Spaces" disabled={!room.after} onClick={() => scroll(1)}>
-            <ChevronRight aria-hidden className="size-4" />
-          </RailButton>
-        </div>
-      )}
+      <div className="-mt-6 flex shrink-0 items-center gap-1 sm:pl-2">
+        {(room.before || room.after) && (
+          <div className="hidden gap-1 sm:flex">
+            <RailButton label="Earlier Spaces" disabled={!room.before} onClick={() => scroll(-1)}>
+              <ChevronLeft aria-hidden className="size-4" />
+            </RailButton>
+            <RailButton label="More Spaces" disabled={!room.after} onClick={() => scroll(1)}>
+              <ChevronRight aria-hidden className="size-4" />
+            </RailButton>
+          </div>
+        )}
+        <button
+          type="button"
+          aria-label="New Space"
+          onClick={onCreate}
+          className="flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface text-[13px] font-medium backdrop-blur-xl outline-offset-2 hover:bg-white focus-visible:outline-2 focus-visible:outline-ink sm:px-3.5"
+        >
+          <Plus aria-hidden className="size-4" />
+          <span aria-hidden className="hidden sm:inline">
+            New Space
+          </span>
+        </button>
+      </div>
     </nav>
   );
 }
