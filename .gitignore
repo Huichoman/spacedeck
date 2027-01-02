@@ -46,3 +46,6 @@ next-env.d.ts
 
 .secrets/
 /amplify.local.json
+
+# browser automation output
+.playwright-mcp/
