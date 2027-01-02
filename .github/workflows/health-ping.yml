@@ -1,0 +1,47 @@
+name: Health ping
+
+# Keeps the production backend from being paused for inactivity (ADR-0002). GitHub runs scheduled
+# workflows only from the default branch, and emails the failure of a scheduled run.
+on:
+  schedule:
+    # Days 1, 4, 7 ... of each month at 12:00 UTC: never more than 3 days apart, month ends included.
+    - cron: "0 12 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the health endpoint
+        env:
+          # A repository variable: the full URL of /api/health in production.
+          HEALTH_URL: ${{ vars.HEALTH_URL }}
+        run: |
+          # A missing variable fails the run instead of skipping it: a skipped run sends no email,
+          # and the backend would be paused with nobody told.
+          if [ -z "$HEALTH_URL" ]; then
+            echo "::error::The repository variable HEALTH_URL is not set, so nothing was pinged."
+            exit 1
+          fi
+
+          # A sleeping backend takes a few seconds to wake, so a first failure is retried.
+          status=0
+          body=$(curl --fail-with-body --silent --show-error --max-time 30 \
+            --retry 3 --retry-delay 15 --retry-all-errors "$HEALTH_URL") || status=$?
+
+          # Printed on failure too: the body tells the application's own answer (database down or
+          # paused) from a page served by the hosting layer (site paused, wrong URL).
+          echo "$body"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::The health endpoint did not answer 200 (curl exit $status)."
+            exit "$status"
+          fi
+
+          # A page served by something else at that URL must not count as alive.
+          if ! echo "$body" | grep -q '"status":"ok"'; then
+            echo "::error::The URL answered 200, but not with the health endpoint's body."
+            exit 1
+          fi
