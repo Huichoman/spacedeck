@@ -26,3 +26,14 @@ tests), and defects in the project's code, which get fixed, not documented.
 
 **Fix:** <the command or change that solves it, verified>.
 -->
+
+## Next.js
+
+### `AGENTS.md` shows as modified after `next dev`, with blocks between `<!-- BEGIN:nextjs-agent-rules -->` and `<!-- END:nextjs-agent-upgrade -->`
+
+**Cause:** Next.js 16 writes its own agent rules and upgrade reminders into the project's `AGENTS.md`
+every time `next dev` starts, and adds them again if they are removed.
+
+**Fix:** in `next.config.ts`, set `agentRules: false` and `experimental: { agentUpgrade: false }`. The
+next `next dev` removes both blocks. What the first block pointed to stays true: the documentation for
+the installed version is in `node_modules/next/dist/docs/`.
