@@ -57,7 +57,11 @@ export function DeckGrid({
         </ul>
       )}
 
-      {empty && <p className="mt-10 text-[15px] text-ink-soft">This folder is empty.</p>}
+      {empty && (
+        <p className="mt-10 px-1.5 text-[15px] text-ink-soft">
+          {open ? "This folder is empty." : "This Space has no links yet."}
+        </p>
+      )}
     </section>
   );
 }
